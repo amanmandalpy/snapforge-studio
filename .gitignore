@@ -1,0 +1,32 @@
+# Python / Django
+__pycache__/
+*.py[cod]
+*$py.class
+*.sqlite3
+db.sqlite3
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.dump
+backups/
+.venv/
+venv/
+/staticfiles/
+/media/
+/Screenshots/
+celerybeat-schedule
+
+# Logs & Test Artifacts
+*.log
+.pytest_cache/
+htmlcov/
+.coverage
+test_artifacts/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

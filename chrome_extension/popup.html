@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>SnapForge Studio</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="ext-header">
+    <div class="brand">
+      <img src="icons/icon48.png" alt="SnapForge" width="24" height="24" />
+      <div>
+        <div class="brand-name">SnapForge Studio</div>
+        <div class="brand-sub">Chrome Extension v1.0</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <span id="connBadge" class="conn-badge">Offline</span>
+      <button id="toggleSettingsBtn" class="icon-btn" title="Settings">⚙</button>
+    </div>
+  </header>
+
+  <main id="captureView" class="ext-body">
+    <section class="action-grid">
+      <button id="btnCaptureFull" class="action-card primary">
+        <span class="ac-title">Capture Full Page</span>
+        <span class="ac-desc">Automatically scrolls top-to-bottom &amp; stitches seamlessly</span>
+      </button>
+      <button id="btnStartManual" class="action-card secondary-manual">
+        <span class="ac-title">Start Scrolling Capture (Manual)</span>
+        <span class="ac-desc">Mouse wheel, scrollbar drag &amp; PageDown · Finish anytime</span>
+      </button>
+      <div class="action-row">
+        <button id="btnCaptureVisible" class="action-card">
+          <span class="ac-title">Visible Viewport</span>
+          <span class="ac-desc">Instant tab view</span>
+        </button>
+        <button id="btnCaptureArea" class="action-card">
+          <span class="ac-title">Selected Area</span>
+          <span class="ac-desc">Drag & resize box</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="progressCard" class="status-card hidden">
+      <div class="status-top">
+        <span id="statusBadge" class="status-pill">Capturing</span>
+        <span id="statusPct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+      </div>
+      <div id="statusMsg" class="status-msg">Initializing...</div>
+      <div id="scrollMetrics" class="status-metrics"></div>
+      <div id="autoControlsRow" class="control-row">
+        <button id="btnPauseResume" class="ctrl-btn">Pause</button>
+        <button id="btnRestart" class="ctrl-btn">Restart</button>
+        <button id="btnCancel" class="ctrl-btn danger">Cancel</button>
+      </div>
+      <div id="manualControlsRow" class="manual-control-grid hidden">
+        <label class="checkbox-field manual-auto-toggle">
+          <input id="chkExtManualAutoScroll" type="checkbox" checked />
+          <span>Auto-capture on scroll (wheel / scrollbar drag / keys)</span>
+        </label>
+        <div class="control-row">
+          <button id="btnManualCaptureView" class="ctrl-btn accent">Capture Current View</button>
+          <button id="btnManualPause" class="ctrl-btn">Pause Capture</button>
+          <button id="btnManualResume" class="ctrl-btn hidden">Resume Capture</button>
+        </div>
+        <div class="control-row">
+          <button id="btnManualReset" class="ctrl-btn">Reset Capture</button>
+          <button id="btnManualFinish" class="ctrl-btn ok">Finish Capture</button>
+          <button id="btnManualCancel" class="ctrl-btn danger">Cancel Capture</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="errorCard" class="error-card hidden"></section>
+
+    <section id="previewCard" class="preview-card hidden">
+      <div class="preview-header">
+        <span class="preview-title">Latest Capture</span>
+        <span id="previewMeta" class="preview-meta"></span>
+      </div>
+      <div class="preview-img-wrap">
+        <img id="previewImg" alt="Screenshot preview" />
+      </div>
+      <div id="previewWarn" class="warn-note hidden"></div>
+      <div class="preview-actions">
+        <button id="btnCopy" class="btn-secondary">Copy</button>
+        <button id="btnDownload" class="btn-secondary">Download PNG</button>
+        <button id="btnSyncOrOpen" class="btn-primary">Open in Studio</button>
+      </div>
+    </section>
+  </main>
+
+  <main id="settingsView" class="ext-body hidden">
+    <div class="settings-header">
+      <strong>Connection & Scroll Settings</strong>
+      <button id="backToMainBtn" class="link-btn">← Back</button>
+    </div>
+
+    <label class="field">
+      <span>SnapForge Web App URL</span>
+      <input id="inputServerUrl" type="url" placeholder="http://127.0.0.1:8000" />
+    </label>
+
+    <label class="field">
+      <span>Extension API Token</span>
+      <input id="inputApiToken" type="password" placeholder="Paste token from Studio → Extension" />
+    </label>
+
+    <div class="field-row">
+      <label class="field">
+        <span>Max Scroll (px)</span>
+        <input id="inputMaxScroll" type="number" min="2000" max="160000" step="1000" />
+      </label>
+      <label class="field">
+        <span>Max Duration (s)</span>
+        <input id="inputMaxDuration" type="number" min="15" max="180" step="5" />
+      </label>
+    </div>
+
+    <label class="checkbox-field">
+      <input id="inputAutoUpload" type="checkbox" />
+      <span>Automatically sync captures to SnapForge Studio</span>
+    </label>
+
+    <div id="settingsStatus" class="settings-status"></div>
+
+    <div class="settings-actions">
+      <button id="btnTestConn" class="btn-secondary">Test Connection</button>
+      <button id="btnSaveSettings" class="btn-primary">Save Settings</button>
+    </div>
+  </main>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

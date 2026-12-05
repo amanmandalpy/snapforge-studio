@@ -1,0 +1,998 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}SnapForge Studio — Dashboard{% endblock %}
+
+{% block body %}
+<div class="app-shell">
+  <!-- Navigation Sidebar -->
+  <aside id="appSidebar" class="sidebar">
+    <div>
+      <div class="sidebar-brand">
+        <img src="{% static 'images/logo.svg' %}" alt="SnapForge" width="32" height="32" />
+        <div>
+          <div class="brand-title">SnapForge Studio</div>
+          <div class="brand-tag">Pro Screenshot Engine</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Main navigation">
+        <button type="button" class="nav-item active" data-section="capture">
+          <span class="nav-item-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>Capture Studio</span>
+          </span>
+        </button>
+
+        <button type="button" class="nav-item" data-section="history">
+          <span class="nav-item-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            <span>History</span>
+          </span>
+          <span id="historyCountBadge" class="nav-badge">0</span>
+        </button>
+
+        <button type="button" class="nav-item" data-section="compare">
+          <span class="nav-item-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
+            <span>Compare</span>
+          </span>
+        </button>
+
+        <button type="button" class="nav-item" data-section="extension">
+          <span class="nav-item-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            <span>Chrome Extension</span>
+          </span>
+        </button>
+
+        <button type="button" class="nav-item" data-section="settings">
+          <span class="nav-item-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Settings</span>
+          </span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-pill">
+        <div class="user-avatar">{{ request.user.username|slice:":2" }}</div>
+        <div class="user-meta">
+          <div class="user-name">{{ request.user.username }}</div>
+          <div class="user-email">{{ request.user.email|default:"Workspace Member" }}</div>
+        </div>
+      </div>
+      <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-block">Sign Out</button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="mobileMenuBtn" type="button" class="btn btn-sm mobile-menu-btn" aria-label="Toggle Menu">☰</button>
+        <h1 id="topbarTitle" class="topbar-title">Capture Studio</h1>
+      </div>
+      <div class="topbar-actions">
+        <button id="btnShortcutsHelp" type="button" class="btn btn-sm" title="Keyboard Shortcuts">
+          <span class="kbd">?</span> Shortcuts
+        </button>
+        <button id="btnThemeToggle" type="button" class="btn btn-sm" title="Switch Light / Dark Theme">
+          <span id="themeToggleLabel">{{ prefs.theme|title }} Mode</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace-content">
+      <!-- Live Offline / Network Warning Banner -->
+      <div id="networkStatusBanner" class="notice-box error hidden" style="margin: 12px 24px 0;">
+        Network connection lost. Captures, sync, and cloud downloads are paused until connectivity is restored.
+      </div>
+
+      <!-- SECTION 1: CAPTURE STUDIO -->
+      <section id="section-capture" class="app-section">
+        <!-- First-Time User Quick Start Guide -->
+        <div id="onboardingCard" class="card onboarding-card">
+          <div class="onboarding-head">
+            <div>
+              <strong>Quick Start — Capture Readable Screenshots in 3 Steps</strong>
+              <span style="color:var(--text-secondary);font-size:12px;margin-left:8px;">Native 1:1 HD pixels are preserved automatically.</span>
+            </div>
+            <button id="btnDismissOnboarding" type="button" class="btn btn-sm" title="Hide this quick guide">Dismiss</button>
+          </div>
+          <div class="onboarding-steps">
+            <div class="onboarding-step">
+              <span class="step-num">1</span>
+              <div class="step-body">
+                <div class="step-title">Choose a Capture Mode</div>
+                <div class="step-desc">Enter a website URL for Automatic or Manual Scroll capture, or pick Desktop Window / Area Selection below.</div>
+              </div>
+            </div>
+            <div class="onboarding-step">
+              <span class="step-num">2</span>
+              <div class="step-body">
+                <div class="step-title">Inspect at 100%–400% HD Zoom</div>
+                <div class="step-desc">Use Zoom buttons, Ctrl+Wheel, drag-to-pan, Fullscreen, or optional Text Clarity without altering original pixels.</div>
+              </div>
+            </div>
+            <div class="onboarding-step">
+              <span class="step-num">3</span>
+              <div class="step-body">
+                <div class="step-title">Copy or Export Cleanly</div>
+                <div class="step-desc">Copy PNGs in 1 click or export Mode A (Continuous), Mode B (Sequential Parts), or Mode C (Multi-Column).</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modes-grid" style="margin-top:16px;">
+          <!-- Section 1 & 3: Webpage Capture + Manual Scrolling Capture -->
+          <div class="card mode-fullpage-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">1. Webpage &amp; Manual Scrolling Capture <span class="mode-badge">URL · Mode A &amp; B</span></h2>
+                <p class="card-desc">Capture complete webpages automatically top-to-bottom or take full control with mouse-wheel &amp; scrollbar-drag capture.</p>
+              </div>
+            </div>
+
+            <form id="fullPageCaptureForm">
+              <div class="url-capture-row">
+                <input
+                  id="urlInput"
+                  type="text"
+                  class="form-input"
+                  placeholder="https://example.com/long-documentation"
+                  aria-label="Target Website URL"
+                  title="Enter a public http:// or https:// URL"
+                  required
+                />
+                <button id="btnStartUrlCapture" type="submit" class="btn btn-primary" title="Automatically scroll and capture the full webpage from top to bottom">
+                  Capture Full Page
+                </button>
+                <button id="btnStartManualScroll" type="button" class="btn" title="Open an interactive viewport to scroll manually via wheel, scrollbar drag, or PageDown">
+                  Start Scrolling Capture (Manual)
+                </button>
+              </div>
+
+              <div class="options-row">
+                <div class="pill-group" id="viewportPresetGroup" role="group" aria-label="Device Viewport">
+                  <button type="button" class="pill-btn active" data-preset="desktop" title="Standard desktop 1440×900">Desktop 1440×900</button>
+                  <button type="button" class="pill-btn" data-preset="desktop_fhd" title="Full HD 1920×1080 at 2x Retina DPI">Full HD 1920×1080 (2x)</button>
+                  <button type="button" class="pill-btn" data-preset="tablet" title="Tablet portrait 768×1024">Tablet 768×1024</button>
+                  <button type="button" class="pill-btn" data-preset="mobile" title="Mobile 390×844">Mobile 390×844</button>
+                  <button type="button" class="pill-btn" data-preset="custom" title="Specify custom width and height">Custom</button>
+                </div>
+
+                <select id="urlCaptureFormat" class="form-select" style="width: auto;" aria-label="Output Format" title="Choose lossless PNG or JPG">
+                  <option value="PNG">PNG (Lossless HD)</option>
+                  <option value="JPG">JPG (Compressed)</option>
+                </select>
+
+                <button type="button" id="btnToggleAdvanced" class="btn btn-sm" title="Show engine, Retina DPI, sticky headers, and scroll limits">Advanced Options ▾</button>
+              </div>
+
+              <div id="customViewportRow" class="options-row hidden">
+                <label class="form-label">W: <input id="customVpWidth" type="number" class="form-input" value="1440" min="320" max="3840" style="width:92px;display:inline-block;" /></label>
+                <label class="form-label">H: <input id="customVpHeight" type="number" class="form-input" value="900" min="320" max="2160" style="width:92px;display:inline-block;" /></label>
+              </div>
+
+              <div id="advancedOptionsDrawer" class="advanced-drawer hidden">
+                <div>
+                  <label class="form-label" for="urlCaptureEngine">Capture Engine</label>
+                  <select id="urlCaptureEngine" class="form-select" aria-label="Capture Engine">
+                    <option value="auto">Engine: Smart Auto</option>
+                    <option value="paginated_scroll">Paginated Auto-Scroll (2x HD · Zero Overlap)</option>
+                    <option value="full_page">Playwright Full Page</option>
+                    <option value="scroll_stitch">Auto Scroll &amp; Stitch</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="form-label" for="optMaxScroll">Max Scroll (px)</label>
+                  <input id="optMaxScroll" type="number" class="form-input" value="{{ prefs.max_scroll_px }}" min="1000" max="250000" step="1000" />
+                </div>
+                <div>
+                  <label class="form-label" for="optMaxDuration">Max Duration (s)</label>
+                  <input id="optMaxDuration" type="number" class="form-input" value="{{ prefs.max_duration_sec }}" min="10" max="300" />
+                </div>
+                <div>
+                  <label class="form-label" for="optScrollDelay">Scroll Delay (ms)</label>
+                  <input id="optScrollDelay" type="number" class="form-input" value="350" min="50" max="2500" step="50" />
+                </div>
+                <label class="toggle-label">
+                  <input id="optHideSticky" type="checkbox" checked />
+                  Freeze sticky/fixed headers
+                </label>
+                <label class="toggle-label">
+                  <input id="optLazyImages" type="checkbox" checked />
+                  Wait for lazy-loaded images
+                </label>
+                <label class="toggle-label">
+                  <input id="optDeviceScale2x" type="checkbox" />
+                  High-DPI 2x Scaling (Retina)
+                </label>
+              </div>
+            </form>
+          </div>
+
+          <!-- Section 2: Desktop & Window Capture -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">2. Desktop &amp; Window Capture <span class="mode-badge">OS Screen</span></h2>
+                <p class="card-desc">Capture monitors, desktop windows (e.g. Windows Settings), or tabs using browser screen-sharing permissions.</p>
+              </div>
+            </div>
+
+            <div class="form-group-row">
+              <div class="form-group">
+                <label class="form-label" for="screenSurfaceSelect">Capture Target</label>
+                <select id="screenSurfaceSelect" class="form-select">
+                  <option value="any">Let Browser Choose (All Sources)</option>
+                  <option value="monitor">Entire Computer Screen / Monitor</option>
+                  <option value="window">Specific Application Window</option>
+                  <option value="browser">Browser Tab</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="screenFormatSelect">Format</label>
+                <select id="screenFormatSelect" class="form-select">
+                  <option value="PNG">PNG (Lossless)</option>
+                  <option value="JPG">JPG (High Quality)</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="screenSupportNotice" class="notice-box hidden" style="margin-bottom: 12px;">
+              <div id="screenSupportText"></div>
+              <div id="screenSupportActions" class="hidden" style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="btnCopyLocalUrl" type="button" class="btn btn-sm">Copy URL for Chrome/Edge</button>
+              </div>
+            </div>
+
+            <div class="action-stack">
+              <button id="btnScreenCapture" type="button" class="btn btn-primary btn-block" title="Single-frame capture via OS screen/window permission prompt">
+                Capture Screen / Window
+              </button>
+              <button id="btnScrollingWindowCapture" type="button" class="btn btn-block" title="Stream a desktop app window as you scroll top-to-bottom and stitch losslessly into PNG">
+                Scrolling Window Capture (Auto-Stitch)
+              </button>
+            </div>
+            <p class="helper-hint">Requires <code>https://</code> or <code>http://localhost</code> permission in Chrome/Edge.</p>
+          </div>
+
+          <!-- Section 4: Area Selection -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">4. Area Selection <span class="mode-badge">Crop / Full</span></h2>
+                <p class="card-desc">Inspect sources zoomed at 100%–200% and drag a precise region, or copy the full page in 1 click.</p>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div style="display:flex; gap:8px;">
+                <input id="areaUrlInput" type="text" class="form-input" placeholder="https://example.com" aria-label="Website URL for area selection" />
+                <button id="btnAreaFromUrl" type="button" class="btn btn-primary" title="Render this URL and select a region">
+                  Select on URL
+                </button>
+              </div>
+              <div class="area-source-grid">
+                <button id="btnAreaCurrentPage" type="button" class="btn btn-sm" title="Snapshot current workspace UI for area selection">
+                  Select Area on Current Workspace
+                </button>
+                <button id="btnAreaFromPreview" type="button" class="btn btn-sm" title="Crop from the currently open screenshot in Viewer">
+                  Select Area on Current Preview
+                </button>
+                <button id="btnAreaFromScreen" type="button" class="btn btn-sm" title="Grab one screen/window frame then drag crop">
+                  Select Area from Screen / Window
+                </button>
+                <button id="btnScrollingAreaCapture" type="button" class="btn btn-sm" title="Scroll a desktop window, auto-stitch, then crop or Copy Full Page">
+                  Scrolling Window → Select Area
+                </button>
+              </div>
+              <label class="btn btn-block" style="cursor:pointer;" title="Open any local PNG, JPG, or WEBP file for zooming &amp; cropping">
+                Load Local Image &amp; Select Area
+                <input id="areaLocalFileInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+              </label>
+              <div id="areaSupportNotice" class="notice-box warning hidden"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Scrolling Window Capture Session Panel -->
+        <div id="scrollSessionPanel" class="card progress-card hidden" style="margin-top: 16px;">
+          <div class="progress-header">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <span id="scrollSessBadge" class="status-pill">CAPTURING SCROLL</span>
+              <strong id="scrollSessTitle">Scroll smoothly down your selected window — frames capture automatically</strong>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="btnScrollSnapNow" type="button" class="btn btn-sm">Capture Current View</button>
+              <button id="btnScrollPauseResume" type="button" class="btn btn-sm">Pause Capture</button>
+              <button id="btnScrollResumeBtn" type="button" class="btn btn-sm hidden">Resume Capture</button>
+              <button id="btnScrollReset" type="button" class="btn btn-sm">Reset Capture</button>
+              <button id="btnScrollFinish" type="button" class="btn btn-sm btn-primary">Finish Capture</button>
+              <button id="btnScrollCancel" type="button" class="btn btn-sm btn-danger">Cancel Capture</button>
+            </div>
+          </div>
+          <div class="options-row" style="margin-top:12px; align-items:flex-start;">
+            <div class="metric-box" style="min-width:160px;">
+              <div class="metric-label">Captured Frames</div>
+              <div id="scrollSessCount" class="metric-value">0</div>
+            </div>
+            <div class="metric-box" style="flex:1;">
+              <div class="metric-label">How it works</div>
+              <div id="scrollSessHint" style="font-size:12px; color:var(--text-secondary);">
+                Keep scrolling steadily inside your shared window (e.g., all 112 apps). When you reach the bottom, click <strong>Finish &amp; Stitch</strong> or Chrome's <strong>Stop sharing</strong> button.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Capture Progress & Interactive Controls -->
+        <div id="captureProgressPanel" class="card progress-card hidden" style="margin-top: 16px;">
+          <div class="progress-header">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <span id="jobStatusPill" class="status-pill">QUEUED</span>
+              <strong id="jobStatusMessage">Starting capture...</strong>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="btnJobPauseResume" type="button" class="btn btn-sm">Pause</button>
+              <button id="btnJobRestart" type="button" class="btn btn-sm">Restart</button>
+              <button id="btnJobCancel" type="button" class="btn btn-sm btn-danger">Cancel</button>
+              <button id="btnJobRetry" type="button" class="btn btn-sm btn-primary hidden">Retry</button>
+            </div>
+          </div>
+
+          <div class="progress-bar-track">
+            <div id="jobProgressFill" class="progress-bar-fill" style="width: 0%;"></div>
+          </div>
+
+          <div class="progress-metrics">
+            <div class="metric-box">
+              <div class="metric-label">Progress</div>
+              <div id="metricPct" class="metric-value">0%</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Scroll Position</div>
+              <div id="metricScrollY" class="metric-value">0 px</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Captured / Total Height</div>
+              <div id="metricHeight" class="metric-value">0 / 0 px</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Pages / Sections</div>
+              <div id="metricTiles" class="metric-value">0</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Capture Folder</div>
+              <div id="metricFolder" class="metric-value" style="font-size:13px;">Auto</div>
+            </div>
+          </div>
+
+          <div id="jobErrorBanner" class="notice-box error hidden" style="margin-top:12px;"></div>
+        </div>
+
+        <!-- Section 5 & 6: Screenshot Viewer & Export Workspace -->
+        <div id="previewPanel" class="card" style="margin-top: 16px;">
+          <div id="previewEmptyState" class="empty-state">
+            <h3>5. Screenshot Viewer &amp; 6. Export Workspace</h3>
+            <p>Capture a webpage, scroll a desktop window, or load an image above — or pick a saved screenshot from <strong>History</strong> to inspect at 100%–400% HD zoom and export.</p>
+          </div>
+
+          <div id="previewActiveWrap" class="hidden">
+            <div class="section-eyebrow">5. Screenshot Viewer — Drag canvas to pan · Ctrl+Wheel to zoom toward cursor</div>
+            <div class="preview-toolbar">
+              <div class="preview-meta-pills">
+                <strong id="previewTitle">screenshot.png</strong>
+                <button id="btnRenameCurrent" type="button" class="btn btn-sm">Rename</button>
+                <span id="previewDimsChip" class="meta-chip">0 × 0 px</span>
+                <span id="previewScaleChip" class="meta-chip">View: Fit</span>
+                <span id="previewSizeChip" class="meta-chip">0 KB</span>
+                <span id="previewFormatChip" class="meta-chip">PNG</span>
+                <span id="previewTypeChip" class="meta-chip">Full Webpage</span>
+                <span id="previewFolderChip" class="meta-chip hidden">Capture_001 · 1 page</span>
+              </div>
+
+              <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                <button id="btnZoomOut" type="button" class="btn btn-sm" title="Zoom Out">−</button>
+                <span id="zoomReadout" class="meta-chip">Fit</span>
+                <button id="btnZoomIn" type="button" class="btn btn-sm" title="Zoom In">+</button>
+                <button id="btnZoomFit" type="button" class="btn btn-sm">Fit Screen</button>
+                <button id="btnZoom100" type="button" class="btn btn-sm">100%</button>
+                <button id="btnZoom150" type="button" class="btn btn-sm">150%</button>
+                <button id="btnZoom200" type="button" class="btn btn-sm">200%</button>
+                <button id="btnZoom300" type="button" class="btn btn-sm">300%</button>
+                <button id="btnZoom400" type="button" class="btn btn-sm">400%</button>
+                <button id="btnZoomReset" type="button" class="btn btn-sm" title="Reset Zoom & Pan">Reset</button>
+                <button id="btnWheelZoomToggle" type="button" class="btn btn-sm" aria-pressed="false" title="Toggle bare mouse-wheel zoom (Ctrl+Wheel always zooms)">Wheel Zoom</button>
+                <button id="btnToggleEnhance" type="button" class="btn btn-sm" title="Optional Non-Destructive Text Clarity Enhancement">Text Clarity ▾</button>
+                <button id="btnFullscreenPreview" type="button" class="btn btn-sm btn-primary" title="Open Fullscreen Smart Viewer">Fullscreen</button>
+              </div>
+            </div>
+
+            <!-- Optional Non-Destructive Text Clarity Enhancement Drawer -->
+            <div id="enhanceOptionsDrawer" class="advanced-drawer hidden" style="margin-top:12px;">
+              <div style="grid-column: 1 / -1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <div>
+                  <strong>Optional Text Clarity Enhancement</strong>
+                  <span style="font-size:12px; color:var(--text-secondary); margin-left:8px;">Applies only to viewer/output copy — original screenshot pixels stay untouched. Improves contrast &amp; edges without inventing details.</span>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button id="btnEnhPresetText" type="button" class="btn btn-sm">Text Clarity Preset</button>
+                  <button id="btnEnhReset" type="button" class="btn btn-sm">Reset Filters</button>
+                  <button id="btnEnhSaveCopy" type="button" class="btn btn-sm btn-primary">Save Enhanced Copy</button>
+                </div>
+              </div>
+              <div>
+                <label class="form-label" for="enhSharpnessSlider">Sharpness (Edge-Clamped): <span id="enhSharpnessVal">0</span></label>
+                <input id="enhSharpnessSlider" type="range" min="0" max="100" value="0" style="width:100%;" />
+              </div>
+              <div>
+                <label class="form-label" for="enhContrastSlider">Contrast: <span id="enhContrastVal">0</span>%</label>
+                <input id="enhContrastSlider" type="range" min="-30" max="40" value="0" style="width:100%;" />
+              </div>
+              <div>
+                <label class="form-label" for="enhBrightnessSlider">Brightness: <span id="enhBrightnessVal">0</span>%</label>
+                <input id="enhBrightnessSlider" type="range" min="-30" max="30" value="0" style="width:100%;" />
+              </div>
+              <div>
+                <label class="form-label" for="enhDenoiseSlider">Edge-Safe Denoise: <span id="enhDenoiseVal">0</span></label>
+                <input id="enhDenoiseSlider" type="range" min="0" max="100" value="0" style="width:100%;" />
+              </div>
+            </div>
+
+            <div id="previewPartialBanner" class="notice-box warning hidden" style="margin-top:12px;"></div>
+
+            <div id="tallReadableBanner" class="notice-box hidden" style="margin-top:12px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+              <div>
+                <strong id="tallBannerTitle">Long Screenshot Detected</strong>
+                <span style="color:var(--text-secondary);"> — For zero-zoom readability without shrinking text, open 100% Reader, download <strong>Multi-Page PDF</strong> (opens at full text size), or use <strong>Split Pages (ZIP)</strong> / <strong>Multi-Column PNG</strong>.</span>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button id="btnOpenFullReader" type="button" class="btn btn-sm btn-primary">Open 100% Reader</button>
+                <button id="btnBannerCopyAll" type="button" class="btn btn-sm">Copy All Together</button>
+                <button id="btnBannerCopyPages" type="button" class="btn btn-sm">Copy Readable Pages</button>
+                <button id="btnToggleGridPreview" type="button" class="btn btn-sm">View Multi-Column Sheet</button>
+                <button id="btnQuickMultiPdf" type="button" class="btn btn-sm">Download Multi-Page PDF (Zero Zoom)</button>
+                <button id="btnQuickZipPages" type="button" class="btn btn-sm">Split Pages (ZIP)</button>
+                <button id="btnQuickGridPng" type="button" class="btn btn-sm">Multi-Column PNG</button>
+              </div>
+            </div>
+
+            <div id="previewViewport" class="preview-viewport fit-mode">
+              <img id="previewImage" src="" alt="Captured screenshot preview" />
+            </div>
+
+            <div id="compositeWarningBanner" class="notice-box warning hidden" style="margin-top:10px;"></div>
+
+            <div class="section-eyebrow" style="margin-top:16px;">6. Export, Clipboard &amp; Download</div>
+            <div class="export-bar" style="margin-top:6px;">
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button id="btnCopyScreenshot" type="button" class="btn btn-primary">
+                  Copy Screenshot
+                </button>
+                <button id="btnCopyAllTogether" type="button" class="btn btn-primary hidden">
+                  Copy All Together
+                </button>
+                <button id="btnOpenCopyPages" type="button" class="btn hidden">
+                  Copy Sections (1..N)
+                </button>
+                <button id="btnOpenEditor" type="button" class="btn">
+                  Open in Editor
+                </button>
+                <button id="btnSendToCompare" type="button" class="btn">
+                  Compare
+                </button>
+                <button id="btnDeleteCurrent" type="button" class="btn btn-danger">
+                  Delete
+                </button>
+              </div>
+
+              <div class="export-controls">
+                <input id="exportFilenameInput" type="text" class="form-input" placeholder="Custom filename" style="width:155px;" />
+                <select id="exportFormatSelect" class="form-select" style="width:auto;" aria-label="Export Format">
+                  <option value="PNG">Mode A: PNG (Single Continuous Native 1:1)</option>
+                  <option value="ZIP_PAGES">Mode B: Readable Sequential Parts (ZIP)</option>
+                  <option value="PNG_GRID">Mode C: Side-by-Side Composite PNG (2-5 Cols)</option>
+                  <option value="JPG_GRID">Mode C: Side-by-Side Composite JPG</option>
+                  <option value="JPG">JPG / JPEG (Single Strip)</option>
+                  <option value="PDF_MULTIPAGE">PDF (Multi-Page — Zero Zoom)</option>
+                  <option value="PDF_CONTINUOUS">PDF (Continuous Single Page)</option>
+                  <option value="ZIP_SHEETS">ZIP (2-Col Sheets)</option>
+                </select>
+                <select id="exportColsSelect" class="form-select hidden" style="width:auto;" aria-label="Composite Columns">
+                  <option value="">Cols: Auto (2-5)</option>
+                  <option value="2">2 Columns</option>
+                  <option value="3">3 Columns</option>
+                  <option value="4">4 Columns</option>
+                  <option value="5">5 Columns</option>
+                </select>
+                <label id="wrapExportLabels" class="toggle-label" title="Add Part 1/N labels outside original content on Mode B Sequential Parts">
+                  <input id="chkExportIncludeLabels" type="checkbox" checked />
+                  Part 1/N Labels
+                </label>
+                <label class="toggle-label" title="Optional width cap (OFF by default so 100% native pixels are preserved)">
+                  <input id="chkExportFit2048" type="checkbox" />
+                  Opt &lt;=2048px Fit
+                </label>
+                <label class="form-label" style="display:flex;align-items:center;gap:6px;">
+                  Quality
+                  <input id="exportQualitySlider" type="range" min="10" max="100" value="92" style="width:76px;" />
+                  <span id="exportQualityLabel">92%</span>
+                </label>
+                <button id="btnDownloadScreenshot" type="button" class="btn btn-primary">
+                  Download
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: SCREENSHOT HISTORY -->
+      <section id="section-history" class="app-section hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Screenshot History</h2>
+              <p class="card-desc">Search, preview, copy, export, rename, compare, or delete saved screenshots.</p>
+            </div>
+            <button id="btnRefreshHistory" type="button" class="btn btn-sm">Refresh</button>
+          </div>
+
+          <div class="history-filters">
+            <input id="historySearchInput" type="search" class="form-input search-input" placeholder="Search by filename or source URL..." />
+            <select id="historyTypeFilter" class="form-select" style="width:auto;">
+              <option value="all">All Capture Modes</option>
+              <option value="full_page">Full Webpage</option>
+              <option value="scroll_stitch">Auto Scroll &amp; Stitch</option>
+              <option value="computer_screen">Computer Screen</option>
+              <option value="selected_area">Selected Area</option>
+              <option value="extension">Chrome Extension</option>
+              <option value="edited">Edited</option>
+            </select>
+            <select id="historySortSelect" class="form-select" style="width:auto;">
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+            </select>
+          </div>
+
+          <div id="historyGrid" class="history-grid"></div>
+          <div id="historyEmpty" class="empty-state hidden">
+            <h3>No screenshots found</h3>
+            <p>Capture your first webpage, screen, or region in Capture Studio.</p>
+          </div>
+
+          <div id="historyPagination" style="display:flex;justify-content:center;gap:10px;margin-top:16px;"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: COMPARE SCREENSHOTS -->
+      <section id="section-compare" class="app-section hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Screenshot Comparison</h2>
+              <p class="card-desc">Inspect visual differences side-by-side or with an interactive before/after slider.</p>
+            </div>
+            <div class="pill-group">
+              <button type="button" class="pill-btn active" data-compare-mode="side">Side by Side</button>
+              <button type="button" class="pill-btn" data-compare-mode="slider">Before / After Slider</button>
+            </div>
+          </div>
+
+          <div class="options-row" style="margin-bottom:16px;">
+            <label class="form-label" style="flex:1;">
+              Screenshot A (Before)
+              <select id="compareSelectA" class="form-select"></select>
+            </label>
+            <label class="form-label" style="flex:1;">
+              Screenshot B (After)
+              <select id="compareSelectB" class="form-select"></select>
+            </label>
+          </div>
+
+          <div id="compareSideBySide" class="compare-grid">
+            <div class="compare-pane">
+              <div id="compareLabelA" class="meta-chip" style="margin-bottom:8px;">Select Screenshot A</div>
+              <img id="compareImgA" class="hidden" alt="Comparison A" />
+            </div>
+            <div class="compare-pane">
+              <div id="compareLabelB" class="meta-chip" style="margin-bottom:8px;">Select Screenshot B</div>
+              <img id="compareImgB" class="hidden" alt="Comparison B" />
+            </div>
+          </div>
+
+          <div id="compareSliderView" class="hidden">
+            <div class="options-row" style="margin-bottom:10px;">
+              <label class="form-label" style="width:100%;">
+                Wipe Position: <span id="compareSliderPct">50%</span>
+                <input id="compareSliderInput" type="range" min="0" max="100" value="50" style="width:100%;" />
+              </label>
+            </div>
+            <div class="slider-compare-wrap">
+              <img id="sliderBaseImg" alt="Before" />
+              <div id="sliderAfterLayer" class="slider-after-layer" style="clip-path: inset(0 0 0 50%);">
+                <img id="sliderOverlayImg" alt="After" />
+              </div>
+              <div id="sliderDivider" class="slider-divider" style="left:50%;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: CHROME EXTENSION -->
+      <section id="section-extension" class="app-section hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Chrome Extension (Manifest V3)</h2>
+              <p class="card-desc">Connect our Chrome Extension to capture authenticated tabs, auto-scroll pages, and select areas directly in Chrome.</p>
+            </div>
+          </div>
+
+          <div class="advanced-drawer" style="border-top:0;padding-top:0;margin-top:0;">
+            <div>
+              <label class="form-label">Web App Server URL</label>
+              <input id="extServerUrlDisplay" type="text" class="form-input" readonly />
+            </div>
+            <div>
+              <label class="form-label">Your Extension API Token</label>
+              <div style="display:flex;gap:8px;">
+                <input id="extTokenInput" type="password" class="form-input" readonly />
+                <button id="btnToggleTokenVis" type="button" class="btn btn-sm">Show</button>
+                <button id="btnCopyToken" type="button" class="btn btn-sm btn-primary">Copy</button>
+                <button id="btnRotateToken" type="button" class="btn btn-sm">Rotate</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="notice-box" style="margin-top:16px;">
+            <strong>Chrome Developer Mode Installation:</strong>
+            <ol style="margin:8px 0 0 18px; padding:0; display:flex; flex-direction:column; gap:5px;">
+              <li>Open Chrome and navigate to <code>chrome://extensions</code>.</li>
+              <li>Enable <strong>Developer mode</strong> (toggle in the top-right corner).</li>
+              <li>Click <strong>Load unpacked</strong> and select the project's <code>chrome_extension</code> folder.</li>
+              <li>Pin <strong>SnapForge Studio</strong> in Chrome's toolbar, open Settings (⚙), paste the Server URL and your API Token above, and click <strong>Test Connection</strong>.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: SETTINGS -->
+      <section id="section-settings" class="app-section hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Workspace Settings</h2>
+              <p class="card-desc">Configure default capture parameters, scroll-engine safety limits, and UI theme.</p>
+            </div>
+          </div>
+
+          <form id="settingsForm">
+            <div class="advanced-drawer" style="border-top:0;padding-top:0;margin-top:0;">
+              <div>
+                <label class="form-label" for="setTheme">Theme</label>
+                <select id="setTheme" class="form-select">
+                  <option value="dark">Dark Mode</option>
+                  <option value="light">Light Mode</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" for="setFormat">Default Format</label>
+                <select id="setFormat" class="form-select">
+                  <option value="PNG">PNG</option>
+                  <option value="JPG">JPG</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" for="setQuality">Default JPG Quality</label>
+                <input id="setQuality" type="number" class="form-input" min="10" max="100" />
+              </div>
+              <div>
+                <label class="form-label" for="setViewport">Default Viewport</label>
+                <select id="setViewport" class="form-select">
+                  <option value="desktop">Desktop (1440×900)</option>
+                  <option value="desktop_fhd">Full HD (1920×1080)</option>
+                  <option value="tablet">Tablet (768×1024)</option>
+                  <option value="mobile">Mobile (390×844)</option>
+                  <option value="custom">Custom</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" for="setCustomW">Custom Width</label>
+                <input id="setCustomW" type="number" class="form-input" min="320" max="3840" />
+              </div>
+              <div>
+                <label class="form-label" for="setCustomH">Custom Height</label>
+                <input id="setCustomH" type="number" class="form-input" min="320" max="2160" />
+              </div>
+              <div>
+                <label class="form-label" for="setMaxScroll">Max Scroll Distance (px)</label>
+                <input id="setMaxScroll" type="number" class="form-input" min="2000" max="250000" step="1000" />
+              </div>
+              <div>
+                <label class="form-label" for="setMaxDuration">Max Capture Duration (s)</label>
+                <input id="setMaxDuration" type="number" class="form-input" min="10" max="300" />
+              </div>
+            </div>
+
+            <div class="options-row" style="margin-top:16px;">
+              <label class="toggle-label"><input id="setHideSticky" type="checkbox" /> Freeze sticky headers by default</label>
+              <label class="toggle-label"><input id="setWaitLazy" type="checkbox" /> Wait for lazy-loaded images by default</label>
+            </div>
+
+            <div style="margin-top:18px;">
+              <button type="submit" class="btn btn-primary">Save Preferences</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Interactive Area Selection Overlay Modal (Mode 3) -->
+<div id="areaSelectorModal" class="area-selector-modal hidden" role="dialog" aria-modal="true" aria-label="Select Screenshot Area">
+  <div class="area-selector-bar">
+    <div>
+      <strong>Select Area</strong>
+      <span style="color:var(--text-secondary);font-size:12px;margin-left:8px;">Drag to crop · Zoom in to inspect small text · Use / Copy Full Page without dragging</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+      <button id="btnAreaZoomFit" type="button" class="btn btn-sm">Fit</button>
+      <button id="btnAreaZoom100" type="button" class="btn btn-sm">100%</button>
+      <button id="btnAreaZoom200" type="button" class="btn btn-sm">200%</button>
+      <span id="areaZoomReadout" class="meta-chip">Fit</span>
+      <select id="areaCopyModeSelect" class="form-select" style="width:auto;padding:4px 8px;font-size:12px;" aria-label="Full Page Copy Mode">
+        <option value="composite">Copy Layout: 1:1 Composite (2-5 Cols)</option>
+        <option value="continuous">Copy Layout: Single Continuous (1:1 PNG)</option>
+        <option value="fit2048">Copy Layout: Composite Fit &lt;=2048px (Opt)</option>
+      </select>
+      <span id="areaDimsHeader" class="meta-chip">0 × 0 px</span>
+      <button id="btnAreaCancel" type="button" class="btn btn-sm">Cancel</button>
+      <button id="btnAreaSelectFull" type="button" class="btn btn-sm" title="Save the complete page without dragging">Use Full Page</button>
+      <button id="btnAreaCopyFull" type="button" class="btn btn-sm btn-primary" title="Save and copy the full page directly without dragging">Copy Full Page</button>
+      <button id="btnAreaConfirm" type="button" class="btn btn-sm btn-primary" disabled>Confirm Selection</button>
+    </div>
+  </div>
+  <div class="area-stage">
+    <div id="areaCanvasWrap" class="area-canvas-wrap">
+      <canvas id="areaBackdropCanvas"></canvas>
+      <div id="areaSelRect" class="selection-rect hidden">
+        <div id="areaDimsBadge" class="selection-dims-badge">0 × 0 px</div>
+        <div class="sel-handle" data-dir="nw"></div>
+        <div class="sel-handle" data-dir="n"></div>
+        <div class="sel-handle" data-dir="ne"></div>
+        <div class="sel-handle" data-dir="e"></div>
+        <div class="sel-handle" data-dir="se"></div>
+        <div class="sel-handle" data-dir="s"></div>
+        <div class="sel-handle" data-dir="sw"></div>
+        <div class="sel-handle" data-dir="w"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Built-in Professional Screenshot Editor Modal -->
+<div id="editorModal" class="editor-modal hidden" role="dialog" aria-modal="true" aria-label="Screenshot Editor">
+  <div class="editor-topbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button id="btnEditorClose" type="button" class="btn btn-sm">← Close</button>
+      <strong>Screenshot Editor</strong>
+      <span id="editorDimsLabel" class="meta-chip">0 × 0</span>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <button id="btnEdUndo" type="button" class="btn btn-sm" disabled>Undo</button>
+      <button id="btnEdRedo" type="button" class="btn btn-sm" disabled>Redo</button>
+      <button id="btnEdReset" type="button" class="btn btn-sm">Reset Original</button>
+      <button id="btnEdDownload" type="button" class="btn btn-sm">Download Edited</button>
+      <button id="btnEdSaveCopy" type="button" class="btn btn-sm btn-primary">Save as Copy</button>
+      <button id="btnEdSaveOverwrite" type="button" class="btn btn-sm">Overwrite Original</button>
+    </div>
+  </div>
+
+  <div class="editor-body">
+    <div class="editor-tools-rail" aria-label="Editor tools">
+      <button type="button" class="tool-btn active" data-tool="crop"><span>Crop</span></button>
+      <button type="button" class="tool-btn" data-tool="rect"><span>Rect</span></button>
+      <button type="button" class="tool-btn" data-tool="arrow"><span>Arrow</span></button>
+      <button type="button" class="tool-btn" data-tool="text"><span>Text</span></button>
+      <button type="button" class="tool-btn" data-tool="pen"><span>Draw</span></button>
+      <button type="button" class="tool-btn" data-tool="blur"><span>Blur</span></button>
+      <button type="button" id="btnEdRotateLeft" class="tool-btn"><span>Rot -90°</span></button>
+      <button type="button" id="btnEdRotateRight" class="tool-btn"><span>Rot +90°</span></button>
+      <button type="button" id="btnEdFlipH" class="tool-btn"><span>Flip H</span></button>
+    </div>
+
+    <div class="editor-canvas-stage">
+      <div class="editor-canvas-holder">
+        <canvas id="editorCanvas"></canvas>
+      </div>
+    </div>
+
+    <aside class="editor-inspector">
+      <div class="inspector-section">
+        <h4>Active Tool &amp; Style</h4>
+        <label class="form-label">Color <input id="edColorInput" type="color" value="#ef4444" style="width:100%;height:34px;border:0;background:none;cursor:pointer;" /></label>
+        <label class="form-label">Stroke / Size (<span id="edSizeVal">4</span>px)
+          <input id="edSizeInput" type="range" min="2" max="24" value="4" style="width:100%;" />
+        </label>
+        <div id="edTextControls" class="hidden">
+          <label class="form-label" for="edTextInput">Text Annotation</label>
+          <input id="edTextInput" type="text" class="form-input" value="Note" placeholder="Click canvas to place text" />
+          <label class="form-label" style="margin-top:6px;">Font Size <input id="edFontSizeInput" type="number" class="form-input" value="24" min="12" max="96" /></label>
+        </div>
+        <div id="edCropControls">
+          <p class="card-desc">Drag on canvas to choose a crop box, then apply.</p>
+          <button id="btnEdApplyCrop" type="button" class="btn btn-sm btn-primary btn-block" disabled>Apply Crop</button>
+        </div>
+      </div>
+
+      <div class="inspector-section">
+        <h4>Resize Image</h4>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <label class="form-label">Width <input id="edResizeW" type="number" class="form-input" min="16" max="12000" /></label>
+          <label class="form-label">Height <input id="edResizeH" type="number" class="form-input" min="16" max="40000" /></label>
+        </div>
+        <label class="toggle-label"><input id="edLockAspect" type="checkbox" checked /> Lock aspect ratio</label>
+        <button id="btnEdApplyResize" type="button" class="btn btn-sm">Apply Resize</button>
+      </div>
+
+      <div class="inspector-section">
+        <h4>Save Filename</h4>
+        <input id="edSaveFilename" type="text" class="form-input" placeholder="edited-screenshot" />
+        <p class="card-desc">Originals stay safe until you explicitly click Overwrite Original.</p>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- Full-Screen 100% Readable Screenshot Reader Modal -->
+<div id="fullReaderModal" class="editor-modal hidden" role="dialog" aria-modal="true" aria-label="Full-Width Readable Viewer">
+  <div class="editor-topbar">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <button id="btnReaderClose" type="button" class="btn btn-sm">← Back to Studio</button>
+      <strong id="readerTitle">Screenshot Reader (100% Native HD)</strong>
+      <span id="readerZoomReadout" class="meta-chip">100%</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+      <button id="btnReaderZoomFit" type="button" class="btn btn-sm">Fit</button>
+      <button id="btnReaderZoom100" type="button" class="btn btn-sm">100%</button>
+      <button id="btnReaderZoom200" type="button" class="btn btn-sm">200%</button>
+      <button id="btnReaderZoom300" type="button" class="btn btn-sm">300%</button>
+      <button id="btnReaderZoom400" type="button" class="btn btn-sm">400%</button>
+      <button id="btnReaderZoomReset" type="button" class="btn btn-sm">Reset</button>
+      <button id="btnReaderNativeFs" type="button" class="btn btn-sm">Fullscreen ⛶</button>
+      <button id="btnReaderCopyView" type="button" class="btn btn-sm">Copy Visible View (100%)</button>
+      <button id="btnReaderCopy" type="button" class="btn btn-sm">Copy Pages (Zero Zoom)</button>
+      <button id="btnReaderPdf" type="button" class="btn btn-sm btn-primary">Download Multi-Page PDF</button>
+    </div>
+  </div>
+  <div id="readerScrollStage" class="preview-viewport" style="flex:1;max-height:none;margin-top:0;border-radius:0;border:0;padding:24px;">
+    <img id="readerImage" src="" alt="Full-size readable screenshot" />
+  </div>
+</div>
+
+<!-- Copy Readable Pages Modal (<=1920px Crisp Zero-Zoom Text for ChatGPT/Apps) -->
+<div id="copyPagesModal" class="editor-modal hidden" role="dialog" aria-modal="true" aria-label="Copy Readable Screenshot Pages">
+  <div class="editor-topbar" style="flex-wrap:wrap;gap:10px;">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <button id="btnCopyPagesClose" type="button" class="btn btn-sm">← Back to Studio</button>
+      <strong id="copyPagesTitle">Copy Readable Sections (Zero Blur)</strong>
+      <span id="copyPagesProgressChip" class="meta-chip">0 / 0 Copied</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div class="pill-group" role="group" aria-label="Copy Layout Mode">
+        <button id="btnCopyModeSheets" type="button" class="pill-btn active" data-copy-layout="sheets">2-Col Crisp Sheets</button>
+        <button id="btnCopyModePages" type="button" class="pill-btn" data-copy-layout="pages">1-Col 100% Pages</button>
+      </div>
+      <button id="btnModalCopyAll" type="button" class="btn btn-sm btn-primary">Copy All Together</button>
+      <button id="btnCopyNextPage" type="button" class="btn btn-sm">Copy Next →</button>
+      <button id="btnSaveAllPngs" type="button" class="btn btn-sm">Save All PNGs (Drag to ChatGPT)</button>
+      <button id="btnDownloadCrispZip" type="button" class="btn btn-sm">Download ZIP</button>
+      <button id="btnCopyAllDocs" type="button" class="btn btn-sm">Copy for Word / Docs</button>
+    </div>
+  </div>
+  <div id="copyPagesStage" style="flex:1;overflow:auto;padding:20px 24px 40px;background:var(--bg);">
+    <div style="max-width:1100px;margin:0 auto;">
+      <div id="copyPagesBanner" class="notice-box" style="margin-bottom:18px;">
+        Each section below stays <strong>crisp and <=1920px wide</strong> so pasting into ChatGPT, WhatsApp, Paint, or Word keeps text 100% clear without shrinking.
+      </div>
+      <div id="copyPagesList" style="display:flex;flex-direction:column;gap:20px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Mode B: Interactive Chrome-like Manual Scroll & Drag Capture Studio -->
+<div id="manualScrollModal" class="editor-modal hidden" role="dialog" aria-modal="true" aria-label="Manual Scroll and Drag Capture">
+  <div class="editor-topbar" style="flex-wrap:wrap;gap:10px;">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span id="manualStatusPill" class="status-pill">CAPTURING</span>
+      <strong id="manualSessionTitle">Manual Scroll &amp; Drag Capture</strong>
+      <span id="manualScrollTargetChip" class="meta-chip">Window</span>
+      <span id="manualScrollPosChip" class="meta-chip">Scroll Y: 0 / 0 px</span>
+      <span id="manualViewportChip" class="meta-chip">1440 × 900</span>
+      <span id="manualTilesCountChip" class="meta-chip">Captured Views: 0</span>
+      <span id="manualBottomBadge" class="meta-chip hidden" style="background:rgba(16,185,129,0.2);color:#34d399;">✓ Bottom Reached</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+      <label class="toggle-label" style="font-size:12px;margin-right:4px;">
+        <input id="chkManualAutoScroll" type="checkbox" checked />
+        Auto-capture on scroll
+      </label>
+      <button id="btnManualStart" type="button" class="btn btn-sm">Start Capture</button>
+      <button id="btnManualCaptureView" type="button" class="btn btn-sm btn-primary">Capture Current View</button>
+      <button id="btnManualPause" type="button" class="btn btn-sm">Pause Capture</button>
+      <button id="btnManualResume" type="button" class="btn btn-sm hidden">Resume Capture</button>
+      <button id="btnManualReset" type="button" class="btn btn-sm">Reset Capture</button>
+      <button id="btnManualFinish" type="button" class="btn btn-sm btn-primary">Finish Capture</button>
+      <button id="btnManualCancel" type="button" class="btn btn-sm btn-danger">Cancel Capture</button>
+    </div>
+  </div>
+  <div style="padding:8px 18px;background:var(--bg-card);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--text-secondary);">
+    <span>Scroll inside the live viewport below using your <strong>mouse wheel</strong>, drag the <strong>right scrollbar thumb</strong>, or use <strong>Page Down / Arrow Down / End</strong>. Click <strong>Finish Capture</strong> when done.</span>
+    <div style="display:flex;gap:6px;">
+      <button id="btnManualPageDown" type="button" class="btn btn-sm">Page Down ↓</button>
+      <button id="btnManualJumpBottom" type="button" class="btn btn-sm">Drag to Bottom ⤓</button>
+    </div>
+  </div>
+  <div id="manualScrollStage" tabindex="0" style="flex:1;overflow-y:auto;overflow-x:hidden;position:relative;background:#0b0f19;outline:none;">
+    <div id="manualScrollSpacer" style="position:relative;width:100%;height:900px;">
+      <div style="position:sticky;top:0;width:100%;height:calc(100vh - 125px);display:flex;justify-content:center;align-items:center;padding:12px;pointer-events:none;">
+        <img id="manualLiveFrameImg" src="" alt="Live scrollable webpage view" style="max-width:100%;max-height:100%;width:auto;height:auto;border-radius:8px;box-shadow:var(--shadow-lg);border:1px solid var(--border-strong);object-fit:contain;pointer-events:auto;" />
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <h3 id="confirmTitle" style="margin:0 0 8px;">Confirm Action</h3>
+    <p id="confirmMessage" style="margin:0 0 18px;color:var(--text-secondary);"></p>
+    <div style="display:flex;justify-content:flex-end;gap:10px;">
+      <button id="btnConfirmCancel" type="button" class="btn">Cancel</button>
+      <button id="btnConfirmOk" type="button" class="btn btn-danger">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Rename Modal -->
+<div id="renameModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <h3 style="margin:0 0 8px;">Rename Screenshot</h3>
+    <input id="renameInput" type="text" class="form-input" placeholder="Enter new filename" />
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+      <button id="btnRenameCancel" type="button" class="btn">Cancel</button>
+      <button id="btnRenameSave" type="button" class="btn btn-primary">Save Name</button>
+    </div>
+  </div>
+</div>
+
+<!-- Keyboard Shortcuts Modal -->
+<div id="shortcutsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h3 style="margin:0;">Keyboard Shortcuts</h3>
+      <button id="btnShortcutsClose" type="button" class="btn btn-sm">Close</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;">
+      <div style="display:flex;justify-content:space-between;"><span>Start Webpage Capture</span><span><span class="kbd">Ctrl</span> + <span class="kbd">Enter</span></span></div>
+      <div style="display:flex;justify-content:space-between;"><span>Copy Active Screenshot</span><span><span class="kbd">Ctrl</span> + <span class="kbd">Shift</span> + <span class="kbd">C</span></span></div>
+      <div style="display:flex;justify-content:space-between;"><span>Download Active Screenshot</span><span><span class="kbd">Ctrl</span> + <span class="kbd">Shift</span> + <span class="kbd">S</span></span></div>
+      <div style="display:flex;justify-content:space-between;"><span>Cancel Active Capture / Modal</span><span><span class="kbd">Esc</span></span></div>
+    </div>
+  </div>
+</div>
+
+{{ app_bootstrap|json_script:"appBootstrapData" }}
+<script type="module" src="{% static 'js/app.js' %}?v=20261205b"></script>
+{% endblock %}

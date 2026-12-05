@@ -1,0 +1,33 @@
+[Unit]
+Description=SnapForge Studio Gunicorn Application Server
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=snapforge
+Group=snapforge
+WorkingDirectory=/opt/snapforge
+EnvironmentFile=/opt/snapforge/.env
+ExecStart=/opt/snapforge/venv/bin/gunicorn config.wsgi:application \
+    --bind 127.0.0.1:8000 \
+    --worker-class gthread \
+    --workers 1 \
+    --threads 8 \
+    --timeout 300 \
+    --graceful-timeout 30 \
+    --access-logfile /var/log/snapforge/access.log \
+    --error-logfile /var/log/snapforge/error.log
+Restart=always
+RestartSec=5
+MemoryMax=3G
+LimitNOFILE=65536
+
+# Systemd filesystem/privilege hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/snapforge/media /opt/snapforge/Screenshots /var/log/snapforge
+
+[Install]
+WantedBy=multi-user.target

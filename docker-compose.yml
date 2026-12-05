@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-snapforge_db}
+      POSTGRES_USER: ${DB_USER:-snapforge}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-change-me-in-production}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-snapforge} -d ${DB_NAME:-snapforge_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set a strong random secret key}
+      DJANGO_DEBUG: "False"
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-http://localhost:8000}
+      DB_ENGINE: django.db.backends.postgresql
+      DB_NAME: ${DB_NAME:-snapforge_db}
+      DB_USER: ${DB_USER:-snapforge}
+      DB_PASSWORD: ${DB_PASSWORD:-change-me-in-production}
+      DB_HOST: db
+      DB_PORT: "5432"
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-False}
+      CSRF_COOKIE_SECURE: ${CSRF_COOKIE_SECURE:-False}
+    volumes:
+      - media_data:/app/media
+      - captures_data:/app/Screenshots
+
+volumes:
+  pg_data:
+  media_data:
+  captures_data:

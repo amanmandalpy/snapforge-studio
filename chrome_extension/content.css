@@ -1,0 +1,197 @@
+#snapforge-ext-hud {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2147483647;
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+  background: rgba(15, 23, 42, 0.94);
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 12px;
+  padding: 12px 16px;
+  min-width: 280px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(12px);
+  font-size: 13px;
+}
+
+#snapforge-ext-hud .sf-hud-title {
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+#snapforge-ext-hud .sf-hud-bar {
+  height: 6px;
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+#snapforge-ext-hud .sf-hud-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #6366f1, #38bdf8);
+  transition: width 0.2s ease;
+}
+
+#snapforge-ext-hud .sf-hud-meta {
+  font-size: 11px;
+  color: #cbd5e1;
+  margin-bottom: 10px;
+}
+
+#snapforge-ext-hud .sf-hud-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#snapforge-ext-hud button {
+  flex: 1 1 auto;
+  border: 0;
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#snapforge-ext-hud .sf-btn-capture {
+  background: #0284c7;
+  color: #ffffff;
+}
+
+#snapforge-ext-hud .sf-btn-pause {
+  background: #334155;
+  color: #f8fafc;
+}
+
+#snapforge-ext-hud .sf-btn-reset {
+  background: #475569;
+  color: #f8fafc;
+}
+
+#snapforge-ext-hud .sf-btn-finish {
+  background: #10b981;
+  color: #ffffff;
+}
+
+#snapforge-ext-hud .sf-btn-cancel {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+#snapforge-ext-hud .sf-bottom-pill {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* Selected Area Overlay */
+#snapforge-area-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  background: rgba(2, 6, 23, 0.48);
+  cursor: crosshair;
+  user-select: none;
+  touch-action: none;
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+}
+
+#snapforge-area-banner {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 23, 42, 0.94);
+  color: #f8fafc;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  font-size: 12px;
+  font-weight: 500;
+  pointer-events: none;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+}
+
+#snapforge-area-box {
+  position: fixed;
+  border: 2px solid #38bdf8;
+  background: rgba(56, 189, 248, 0.08);
+  box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.48);
+  cursor: move;
+  display: none;
+}
+
+#snapforge-area-dims {
+  position: absolute;
+  top: -28px;
+  left: 0;
+  background: #0f172a;
+  color: #38bdf8;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+}
+
+#snapforge-area-toolbar {
+  position: absolute;
+  bottom: -44px;
+  right: 0;
+  display: flex;
+  gap: 8px;
+  background: rgba(15, 23, 42, 0.95);
+  padding: 5px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+#snapforge-area-toolbar button {
+  border: 0;
+  border-radius: 6px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#snapforge-area-confirm {
+  background: #6366f1;
+  color: #fff;
+}
+
+#snapforge-area-cancel {
+  background: #334155;
+  color: #e2e8f0;
+}
+
+.sf-handle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: #fff;
+  border: 2px solid #6366f1;
+  border-radius: 50%;
+}
+
+.sf-handle[data-dir="nw"] { top: -6px; left: -6px; cursor: nwse-resize; }
+.sf-handle[data-dir="n"]  { top: -6px; left: 50%; transform: translateX(-50%); cursor: ns-resize; }
+.sf-handle[data-dir="ne"] { top: -6px; right: -6px; cursor: nesw-resize; }
+.sf-handle[data-dir="e"]  { top: 50%; right: -6px; transform: translateY(-50%); cursor: ew-resize; }
+.sf-handle[data-dir="se"] { bottom: -6px; right: -6px; cursor: nwse-resize; }
+.sf-handle[data-dir="s"]  { bottom: -6px; left: 50%; transform: translateX(-50%); cursor: ns-resize; }
+.sf-handle[data-dir="sw"] { bottom: -6px; left: -6px; cursor: nesw-resize; }
+.sf-handle[data-dir="w"]  { top: 50%; left: -6px; transform: translateY(-50%); cursor: ew-resize; }
